@@ -3,7 +3,7 @@ package git_test
 import (
 	"testing"
 
-	"git-dv/internal/git"
+	"gitpeek/internal/git"
 )
 
 const sampleDiff = `diff --git a/hello.go b/hello.go

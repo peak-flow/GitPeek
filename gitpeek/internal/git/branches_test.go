@@ -3,7 +3,7 @@ package git_test
 import (
 	"testing"
 
-	"git-dv/internal/git"
+	"gitpeek/internal/git"
 )
 
 func TestGetCurrentBranch(t *testing.T) {

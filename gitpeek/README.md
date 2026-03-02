@@ -1,4 +1,4 @@
-# git-dv
+# gitpeek
 
 A local git diff viewer with an embedded web UI. Single binary, zero dependencies.
 
@@ -16,30 +16,30 @@ Requires [Go 1.21+](https://go.dev/dl/).
 
 ```bash
 # Clone and build
-cd git-dv
-go build -ldflags="-s -w" -o git-dv .
+cd gitpeek
+go build -ldflags="-s -w" -o gitpeek .
 
 # Install to PATH
-cp git-dv /usr/local/bin/
+cp gitpeek /usr/local/bin/
 
 # Or symlink (rebuilds take effect immediately)
-ln -sf "$(pwd)/git-dv" /usr/local/bin/git-dv
+ln -sf "$(pwd)/gitpeek" /usr/local/bin/gitpeek
 ```
 
 ### Cross-compile
 
 ```bash
 # Apple Silicon
-GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o git-dv-arm64 .
+GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o gitpeek-arm64 .
 
 # Intel Mac
-GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o git-dv-amd64 .
+GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o gitpeek-amd64 .
 
 # Universal binary (both architectures)
-lipo -create -output git-dv git-dv-arm64 git-dv-amd64
+lipo -create -output gitpeek gitpeek-arm64 gitpeek-amd64
 
 # Linux
-GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o git-dv-linux .
+GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o gitpeek-linux .
 ```
 
 ### macOS Gatekeeper
@@ -48,7 +48,7 @@ If you receive a binary from someone else, macOS may block it. Fix with one of:
 
 - **Right-click > Open** (first time only)
 - **System Settings > Privacy & Security > Allow Anyway**
-- `xattr -d com.apple.quarantine /path/to/git-dv`
+- `xattr -d com.apple.quarantine /path/to/gitpeek`
 
 Building from source avoids this entirely.
 
@@ -56,13 +56,13 @@ Building from source avoids this entirely.
 
 ```bash
 cd /path/to/any/git/repo
-git-dv
+gitpeek
 ```
 
 Opens your browser automatically. Default: random port. Override with `--port`:
 
 ```bash
-git-dv --port 3000
+gitpeek --port 3000
 ```
 
 ### Options

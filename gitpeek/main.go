@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"git-dv/internal/server"
+	"gitpeek/internal/server"
 )
 
 //go:embed web/*
@@ -18,8 +18,8 @@ func main() {
 	dir := flag.String("dir", "", "Git repository directory (default: current directory)")
 
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "git-dv — local git diff viewer\n\n")
-		fmt.Fprintf(os.Stderr, "Usage: git-dv [flags]\n\n")
+		fmt.Fprintf(os.Stderr, "gitpeek — local git diff viewer\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: gitpeek [flags]\n\n")
 		flag.PrintDefaults()
 	}
 

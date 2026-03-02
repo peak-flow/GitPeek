@@ -34,7 +34,7 @@ ENV/
 # Output
 *.html
 !/templates/*.html
-!git-dv/web/*.html
+!gitpeek/web/*.html
 
 # Go binary
-git-dv/git-dv
+gitpeek/gitpeek

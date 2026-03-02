@@ -40,7 +40,7 @@ func ListenAndServe(mux *http.ServeMux, port int, openBrowser bool) error {
 
 	actualAddr := ln.Addr().(*net.TCPAddr)
 	url := fmt.Sprintf("http://localhost:%d", actualAddr.Port)
-	fmt.Printf("git-dv serving at %s\n", url)
+	fmt.Printf("gitpeek serving at %s\n", url)
 	fmt.Println("Press Ctrl+C to stop")
 
 	if openBrowser {

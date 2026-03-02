@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"git-dv/internal/git"
+	"gitpeek/internal/git"
 )
 
 type handler struct {

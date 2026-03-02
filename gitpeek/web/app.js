@@ -1,5 +1,5 @@
 /* ============================================================
-   git-dv — Frontend SPA (vanilla JS, no framework)
+   gitpeek — Frontend SPA (vanilla JS, no framework)
    Communicates with Go backend via /api/* endpoints
    ============================================================ */
 
@@ -47,7 +47,7 @@ async function fetchStatus() {
     const data = await res.json();
     repoNameEl.textContent = data.repoName || 'repo';
     branchBadgeEl.textContent = data.currentBranch || 'detached';
-    document.title = `git-dv \u2014 ${data.repoName}`;
+    document.title = `gitpeek \u2014 ${data.repoName}`;
   } catch (err) {
     console.error('Failed to fetch status:', err);
     repoNameEl.textContent = 'error';
