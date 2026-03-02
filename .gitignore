@@ -35,3 +35,6 @@ ENV/
 *.html
 !/templates/*.html
 !git-dv/web/*.html
+
+# Go binary
+git-dv/git-dv
