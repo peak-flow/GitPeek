@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>git-dv</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="topbar-left">
+      <span id="repo-name" class="repo-name">repo</span>
+      <span id="branch-badge" class="branch-badge">branch</span>
+    </div>
+    <div class="topbar-center">
+      <div class="mode-selector">
+        <select id="mode-select">
+          <option value="staged">Staged</option>
+          <option value="uncommitted" selected>Uncommitted</option>
+          <option value="branch">vs Branch</option>
+          <option value="commit">vs Commit</option>
+        </select>
+        <select id="branch-select" class="ref-select hidden">
+          <option value="">Select branch...</option>
+        </select>
+        <input type="text" id="ref-input" placeholder="commit SHA..." class="ref-input hidden">
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="summary" class="summary"></span>
+      <button id="refresh-btn" class="btn-refresh" title="Refresh (R)">Refresh</button>
+    </div>
+  </header>
+
+  <div id="layout">
+    <aside id="sidebar">
+      <div id="file-list" class="file-list"></div>
+    </aside>
+    <main id="diff-pane">
+      <div id="diff-content" class="diff-content">
+        <div class="empty-state">Loading...</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

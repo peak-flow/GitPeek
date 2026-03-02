@@ -34,3 +34,4 @@ ENV/
 # Output
 *.html
 !/templates/*.html
+!git-dv/web/*.html
