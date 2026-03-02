@@ -1,10 +1,16 @@
 package main
 
 import (
+	"embed"
 	"flag"
 	"fmt"
 	"os"
+
+	"git-dv/internal/server"
 )
+
+//go:embed web/*
+var webFS embed.FS
 
 func main() {
 	port := flag.Int("port", 0, "Port to listen on (default: random available port)")
@@ -35,6 +41,10 @@ func main() {
 		}
 	}
 
-	fmt.Printf("git-dv starting (port=%d, dir=%s, open=%v)\n", *port, repoDir, !*noOpen)
-	// TODO: start server
+	mux := server.New(repoDir, webFS)
+
+	if err := server.ListenAndServe(mux, *port, !*noOpen); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
 }
