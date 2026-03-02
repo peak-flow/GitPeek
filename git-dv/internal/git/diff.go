@@ -152,11 +152,11 @@ func GetDiff(dir, mode, ref string) (*DiffResult, error) {
 
 	switch mode {
 	case "staged":
-		args = []string{"diff", "--cached"}
+		args = []string{"diff", "--no-color", "--cached"}
 		base = "HEAD"
 		head = "staged"
 	case "uncommitted":
-		args = []string{"diff"}
+		args = []string{"diff", "--no-color"}
 		base = "HEAD"
 		head = "working tree"
 	case "branch":
@@ -171,7 +171,7 @@ func GetDiff(dir, mode, ref string) (*DiffResult, error) {
 		if err != nil {
 			mergeBase = ref
 		}
-		args = []string{"diff", mergeBase, "HEAD"}
+		args = []string{"diff", "--no-color", mergeBase, "HEAD"}
 		base = ref
 		currentBranch, _ := GetCurrentBranch(dir)
 		head = currentBranch
@@ -179,11 +179,11 @@ func GetDiff(dir, mode, ref string) (*DiffResult, error) {
 		if ref == "" {
 			ref = "HEAD~1"
 		}
-		args = []string{"diff", ref, "HEAD"}
+		args = []string{"diff", "--no-color", ref, "HEAD"}
 		base = ref
 		head = "HEAD"
 	default:
-		args = []string{"diff"}
+		args = []string{"diff", "--no-color"}
 		base = "HEAD"
 		head = "working tree"
 	}
