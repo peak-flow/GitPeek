@@ -16,17 +16,11 @@
       <span id="branch-badge" class="branch-badge">branch</span>
     </div>
     <div class="topbar-center">
-      <div class="mode-selector">
-        <select id="mode-select">
-          <option value="staged">Staged</option>
-          <option value="uncommitted" selected>Uncommitted</option>
-          <option value="branch">vs Branch</option>
-          <option value="commit">vs Commit</option>
-        </select>
-        <select id="branch-select" class="ref-select hidden">
-          <option value="">Select branch...</option>
-        </select>
-        <input type="text" id="ref-input" placeholder="commit SHA..." class="ref-input hidden">
+      <div class="mode-btn-group" id="mode-btn-group">
+        <button class="mode-btn" data-mode="staged">Staged</button>
+        <button class="mode-btn active" data-mode="uncommitted">Uncommitted</button>
+        <button class="mode-btn" data-mode="branch">Branch</button>
+        <button class="mode-btn" data-mode="commit">Commit</button>
       </div>
     </div>
     <div class="topbar-right">
@@ -34,6 +28,16 @@
       <button id="refresh-btn" class="btn-refresh" title="Refresh (R)">Refresh</button>
     </div>
   </header>
+
+  <div id="ref-drawer" class="ref-drawer closed">
+    <div class="ref-drawer-inner">
+      <span id="drawer-label" class="drawer-label"></span>
+      <select id="branch-select" class="drawer-select" style="display:none">
+        <option value="">Select branch...</option>
+      </select>
+      <input type="text" id="ref-input" class="drawer-input" style="display:none" placeholder="commit SHA...">
+    </div>
+  </div>
 
   <div id="layout">
     <aside id="sidebar">

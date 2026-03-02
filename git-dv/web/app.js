@@ -15,13 +15,17 @@ const $$ = (sel) => document.querySelectorAll(sel);
 
 const repoNameEl = $('#repo-name');
 const branchBadgeEl = $('#branch-badge');
-const modeSelectEl = $('#mode-select');
+const modeBtnGroupEl = $('#mode-btn-group');
 const branchSelectEl = $('#branch-select');
 const refInputEl = $('#ref-input');
+const refDrawerEl = $('#ref-drawer');
+const drawerLabelEl = $('#drawer-label');
 const refreshBtnEl = $('#refresh-btn');
 const summaryEl = $('#summary');
 const fileListEl = $('#file-list');
 const diffContentEl = $('#diff-content');
+const layoutEl = $('#layout');
+const modes = ['staged', 'uncommitted', 'branch', 'commit'];
 
 // --- Initialization ---
 document.addEventListener('DOMContentLoaded', async () => {
@@ -260,6 +264,16 @@ function renderFileSidebar(files) {
 
   const fragment = document.createDocumentFragment();
 
+  // "All files" item (hidden by default, shown when a file is selected)
+  const allItem = document.createElement('div');
+  allItem.className = 'file-item file-item-all hidden';
+  allItem.innerHTML = `
+    <span class="all-files-icon">&larr;</span>
+    <span class="file-info"><span class="file-name">All files</span></span>
+  `;
+  allItem.addEventListener('click', () => showAllFiles());
+  fragment.appendChild(allItem);
+
   files.forEach((file, idx) => {
     const item = document.createElement('div');
     item.className = 'file-item';
@@ -289,25 +303,11 @@ function renderFileSidebar(files) {
 // --- Event Listeners ---
 
 function setupEventListeners() {
-  // Mode selector
-  modeSelectEl.addEventListener('change', (e) => {
-    const mode = e.target.value;
-
-    // Show/hide ref inputs
-    branchSelectEl.classList.add('hidden');
-    refInputEl.classList.add('hidden');
-
-    if (mode === 'branch') {
-      branchSelectEl.classList.remove('hidden');
-      fetchBranches();
-    } else if (mode === 'commit') {
-      refInputEl.classList.remove('hidden');
-      refInputEl.value = '';
-      refInputEl.focus();
-    } else {
-      // staged or uncommitted — fetch immediately
-      fetchDiff(mode, '');
-    }
+  // Mode button group
+  modeBtnGroupEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-btn');
+    if (!btn) return;
+    activateMode(btn.dataset.mode);
   });
 
   // Branch select
@@ -332,6 +332,41 @@ function setupEventListeners() {
   refreshBtnEl.addEventListener('click', () => {
     refreshCurrent();
   });
+}
+
+/**
+ * Activate a mode: update button group, open/close drawer, fetch diff.
+ */
+function activateMode(mode) {
+  // Update active button
+  modeBtnGroupEl.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+
+  // Drawer logic
+  if (mode === 'branch') {
+    drawerLabelEl.textContent = 'Compare against:';
+    branchSelectEl.style.display = 'block';
+    refInputEl.style.display = 'none';
+    refDrawerEl.classList.remove('closed');
+    refDrawerEl.classList.add('open');
+    layoutEl.classList.add('drawer-open');
+    fetchBranches();
+  } else if (mode === 'commit') {
+    drawerLabelEl.textContent = 'Show commit:';
+    branchSelectEl.style.display = 'none';
+    refInputEl.style.display = 'block';
+    refInputEl.value = '';
+    refDrawerEl.classList.remove('closed');
+    refDrawerEl.classList.add('open');
+    layoutEl.classList.add('drawer-open');
+    setTimeout(() => refInputEl.focus(), 310);
+  } else {
+    refDrawerEl.classList.remove('open');
+    refDrawerEl.classList.add('closed');
+    layoutEl.classList.remove('drawer-open');
+    fetchDiff(mode, '');
+  }
 }
 
 // --- Keyboard Shortcuts ---
@@ -389,6 +424,11 @@ function setupKeyboardShortcuts() {
         e.preventDefault();
         switchMode(3);
         break;
+
+      case 'escape':
+        e.preventDefault();
+        showAllFiles();
+        break;
     }
   });
 }
@@ -396,11 +436,19 @@ function setupKeyboardShortcuts() {
 // --- Navigation Helpers ---
 
 /**
- * Scroll to a file section by index and highlight in sidebar.
+ * Select a file: highlight in sidebar and show only that file's diff.
+ * Clicking the same file again deselects and shows all files.
  * @param {number} index - File index
  */
 function scrollToFile(index) {
   if (index < 0 || index >= currentFiles.length) return;
+
+  // Toggle: clicking the active file deselects it
+  if (activeFileIdx === index) {
+    showAllFiles();
+    return;
+  }
+
   activeFileIdx = index;
 
   // Update sidebar active state
@@ -408,11 +456,35 @@ function scrollToFile(index) {
     el.classList.toggle('active', i === index);
   });
 
-  // Scroll to file section in diff pane
-  const section = $(`#file-${index}`);
-  if (section) {
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  // Show "All files" item
+  const allItem = $('.file-item-all');
+  if (allItem) allItem.classList.remove('hidden');
+
+  // Filter diff pane to show only the selected file
+  $$('.file-section').forEach((el, i) => {
+    el.classList.toggle('filtered-out', i !== index);
+  });
+
+  // Scroll to top of diff pane
+  const diffPane = $('#diff-pane');
+  if (diffPane) diffPane.scrollTop = 0;
+}
+
+/**
+ * Clear file filter and show all files.
+ */
+function showAllFiles() {
+  activeFileIdx = -1;
+
+  // Remove sidebar highlight
+  $$('.file-item').forEach((el) => el.classList.remove('active'));
+
+  // Hide "All files" item
+  const allItem = $('.file-item-all');
+  if (allItem) allItem.classList.add('hidden');
+
+  // Show all file sections
+  $$('.file-section').forEach((el) => el.classList.remove('filtered-out'));
 }
 
 /**
@@ -464,10 +536,8 @@ function navigateHunk(direction) {
  * Switch mode by index (0=staged, 1=uncommitted, 2=branch, 3=commit).
  */
 function switchMode(modeIndex) {
-  const options = modeSelectEl.options;
-  if (modeIndex >= 0 && modeIndex < options.length) {
-    modeSelectEl.selectedIndex = modeIndex;
-    modeSelectEl.dispatchEvent(new Event('change'));
+  if (modeIndex >= 0 && modeIndex < modes.length) {
+    activateMode(modes[modeIndex]);
   }
 }
 
